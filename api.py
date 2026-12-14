@@ -22,14 +22,14 @@ SLOTS = 576
 REF = "NOC-3208"
 
 
-def snapshot(folder, clean):
+def snapshot(folder, clean, minimum=2):
     inventory = {r["cell_id"]: r for r in rows(folder / "cells.csv")}
     sites = {c: r["site_id"] for c, r in inventory.items()}
     vendors = {c: r["vendor"] for c, r in inventory.items()}
     total, resets, prb, samples, blanks = summarize(rows(clean), vendors)
     incidents = []
     for site, start, end, minutes, cells, status, ticket in detect(
-            cell_runs(rows(clean)), sites, rows(folder / "maintenance.csv")):
+            cell_runs(rows(clean), minimum), sites, rows(folder / "maintenance.csv")):
         incidents.append(dict(site_id=site, start_utc=start, end_utc=end, minutes=minutes,
                               cells=cells.split(","), status=status, ticket=ticket))
 
@@ -73,7 +73,7 @@ def snapshot(folder, clean):
     unplanned = sum(r["status"] == "unplanned" for r in incidents)
     axis = dict(start_utc=START.isoformat(), interval_minutes=5, slots=SLOTS)
     return {
-        "summary": dict(clean_readings=samples+blanks, traffic_gb=round(total/1e9, 2),
+        "summary": dict(minimum_down_slots=minimum, clean_readings=samples+blanks, traffic_gb=round(total/1e9, 2),
                         traffic_bytes=total, resets=resets, cells=len(grid),
                         mean_prb=float(round(prb/samples, 2)) if samples else None,
                         planned_incidents=len(incidents)-unplanned,
@@ -89,7 +89,9 @@ def snapshot(folder, clean):
 @asynccontextmanager
 async def lifespan(app):
     folder = Path(os.getenv("NOC_DATA", Path.home() / "Downloads"))
-    app.state.data = snapshot(folder, Path("data/clean.csv"))
+    updated = os.getenv("NOC_UPDATED") == "1"
+    clean = Path("data/updated.csv" if updated else "data/clean.csv")
+    app.state.data = snapshot(folder, clean, 3 if updated else 2)
     yield
 
 

@@ -116,6 +116,7 @@ async function init(){
   }))
   start=Date.parse(traffic.start_utc)
   const s=summary
+  if(s.minimum_down_slots===3) h1.textContent='Network Overview · Updated replay'
   $('#stats').innerHTML=[
     ['▥','Total Traffic',num(s.traffic_gb)+' GB',num(s.clean_readings)+' clean readings'],
     ['⚠','Incidents',events.incidents.length,s.unplanned_incidents+' unplanned · '+s.planned_incidents+' planned'],

@@ -109,3 +109,18 @@ Reports are computed once on startup for the December 7–8 UTC replay. The heat
 Start Uvicorn as described above and open http://127.0.0.1:8000/ in a browser. Restart an older server first. FastAPI serves the local HTML, CSS and JavaScript directly. No frontend build or external services are required.
 
 Use UTC or IST to change displayed times. Dates in tables use MM-DD. Hover over the chart or heatmap for five-minute details. Search by site or cell and page through all 480 cells. Filter incidents by status and sleeping periods by suspect. On narrow screens scroll the tables sideways. The sleep comparison covers the same hours on consecutive days.
+
+## Phase 9 change request
+
+After the original pipeline, put kpi_late.csv alongside the input CSVs and run `python change.py` (or supply --data). This command never opens kpi_5min.csv. It sorts only the small late batch by cell and timestamp, keeps the highest numeric sequence and merges it with one sequential scan of data/clean.csv. The baseline stays intact. Recomputing deltas in time order also corrects the interval after each changed reading. This still scans the entire cleaned snapshot.
+
+The 90 rows filled 66 gaps and replaced 24 readings, giving 273,240 unique readings. A6 is **59,780.75 GB** (59,780,754,776,732 bytes). Requiring three consecutive down slots per cell before merging by site yields 25 incidents, 8 planned and **17 unplanned (A7)**. Reports are data/updated.csv and data/updated_incidents.csv.
+
+For the updated console, stop the original server and run in PowerShell
+
+```powershell
+$env:NOC_UPDATED = "1"
+python -m uvicorn api:app --host 127.0.0.1 --port 8000
+```
+
+Set `$env:NOC_UPDATED = "0"` and restart to return to the original A1–A5 replay. The original replay remains the default.

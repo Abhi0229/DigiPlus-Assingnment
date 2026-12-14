@@ -15,7 +15,7 @@ def utc(local):
     return datetime.fromisoformat(local).replace(tzinfo=IST).astimezone(timezone.utc)
 
 
-def cell_runs(readings):
+def cell_runs(readings, minimum=2):
     """Only zero-availability rows can extend a run in the sorted clean feed."""
     cell = start = end = None
     for row in readings:
@@ -23,11 +23,11 @@ def cell_runs(readings):
             continue
         ts = datetime.fromisoformat(row["ts"])
         if cell != row["cell_id"] or ts != end:
-            if cell is not None and end - start >= 2 * SLOT:
+            if cell is not None and end - start >= minimum * SLOT:
                 yield cell, start, end
             cell, start = row["cell_id"], ts
         end = ts + SLOT
-    if cell is not None and end - start >= 2 * SLOT:
+    if cell is not None and end - start >= minimum * SLOT:
         yield cell, start, end
 
 
