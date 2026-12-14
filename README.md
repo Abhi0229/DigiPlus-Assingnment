@@ -20,4 +20,30 @@ The feed contains 278,677 rows. Removing 5,503 extra copies leaves 273,174 disti
 
 The dictionary swaps BRAVO and CHARLIE units. Their raw means are 41.9625 and 0.4197 respectively. Multiply CHARLIE by 100 and leave the other vendors unchanged. Exclude empty PRB values from the average and retain measured zeros.
 
-This single-process audit establishes a baseline. The worker pipeline, benchmarks, remaining answers and console are pending.
+The audit provides a single-process baseline.
+
+## Phase 2 replay
+
+Run these commands from the project root with Python 3.13. Use --data "C:/path/to/data" on either pipeline command to override Downloads.
+
+```powershell
+python -m unittest -v
+python pipeline.py --workers 1 --output data/one.csv
+python pipeline.py --workers 4
+Get-FileHash data/*.csv
+```
+
+The reader streams the feed once into temporary files by site. Each process handles a partition with a private SQLite index. For each cell and UTC interval, the highest numeric ingest_seq wins across all fields. The final merge keeps one row per sorted stream in memory and writes data/clean.csv in cell and timestamp order. Empty PRB fields and gaps are preserved. Both outputs are ignored by Git.
+
+This is a finite replay. Finalization waits for end of input, so even a correction two hours late is included. It trades temporary disk space proportional to input size for bounded memory and does not emit finalized results continuously. The timestamp sort assumes the supplied fixed-width UTC format.
+
+### Cleaning throughput
+
+One local run per configuration, one worker first. Wall time includes partitioning, process startup, deduplication, merging and temporary cleanup. Rate is 278,677 input rows divided by elapsed seconds. Disk caching and background load can affect results.
+
+| Workers | Seconds | Input rows/s | Clean rows |
+|---:|---:|---:|---:|
+| 1 | 7.397 | 37,674 | 273,174 |
+| 4 | 3.321 | 83,917 | 273,174 |
+
+Both outputs had identical SHA-256 hashes. These timings cover cleaning only. Traffic, incident detection and the console are still pending.
