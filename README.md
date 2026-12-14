@@ -57,3 +57,11 @@ The sorted stream needs only one previous counter. Start each cell at zero traff
 Convert CHARLIE ratios to percentages before summing. Include zeros and omit 1,363 blanks. The sum of 11,405,228.22 percentage points divided by 271,811 valid readings gives **41.96% (A4)**. Round only the final answers.
 
 An independent raw-feed SQLite check using ROW_NUMBER for deduplication and LAG for previous counters matched the total bytes, reset count and rounded mean.
+
+## Phase 4 incidents
+
+Run `python incidents.py` after the pipeline. Use `--data` for a different input folder or `--clean` for another sorted feed. The local report `data/incidents.csv` includes UTC bounds, duration, affected cells, status and matching ticket.
+
+Only zero availability counts. Require at least two consecutive five-minute slots per cell. Gaps and partial availability break a run. The exclusive end is five minutes after the last down timestamp. Merge overlapping runs by site, including chains of overlaps. Runs that only touch stay separate.
+
+Convert IST windows to UTC. One same-site window must contain the entire merged incident, including its final slot. The 52 qualifying cell runs formed 27 incidents, 8 planned and **19 unplanned (A3)**. A separate check on the single-worker output grouped consecutive pairs of down slots by site and matched every incident boundary and status.
