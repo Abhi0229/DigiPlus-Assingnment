@@ -1,6 +1,19 @@
+const paths={
+  home:'M3 10 12 3 21 10V21H15V14H9V21H3Z',
+  traffic:'M2 13H7L10 4L14 20L17 11H22',
+  cells:'M4 20V15M9 20V11M14 20V7M19 20V3',
+  incident:'M12 3 22 20H2ZM12 9V13M12 16.5V17',
+  moon:'M20.5 14A9 9 0 0 1 10 3.5A9 9 0 1 0 20.5 14Z',
+  gauge:'M3 18A10 10 0 1 1 21 18H3ZM12 15L17 9',
+  calendar:'M4 5H20V21H4ZM4 10H20M8 3V7M16 3V7'
+}
+const iconSVG = name => '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+paths[name]+'"/></svg>'
 const $ = s => document.querySelector(s)
 const tabs = [...document.querySelectorAll('nav button')]
 const links = [...document.querySelectorAll('aside a')]
+links.forEach((a,i)=>a.innerHTML=iconSVG(['home','traffic','cells','incident','moon'][i])+a.textContent.split('　')[1])
+tabs.forEach((b,i)=>b.innerHTML=iconSVG(['cells','incident','moon'][i])+b.textContent.split('　')[1])
+$('h2 i').innerHTML=iconSVG('traffic')
 const search = $('input'), filter = $('select')
 let summary, traffic, heat, events, sleep, start
 let tab=0, page=0, offset=0
@@ -28,7 +41,7 @@ function graph(){
     ctx.beginPath();ctx.moveTo(42,y(v));ctx.lineTo(w-22,y(v));ctx.stroke()
   }
   ctx.textAlign='center'
-  for(let i=0;i<576;i+=w<600?144:72) ctx.fillText(slot(i).slice(6),x(i),h-9)
+  for(let i=0;i<576;i+=w<600?144:72) ctx.fillText(i%288===0?'Dec '+slot(i).slice(3,5):slot(i).slice(6),x(i),h-9)
   ctx.setLineDash([]);ctx.strokeStyle='#14efef';ctx.lineWidth=2
   ctx.beginPath()
   values.forEach((v,i)=>ctx.lineTo(x(i),y(v)))
@@ -36,11 +49,18 @@ function graph(){
   const shade=ctx.createLinearGradient(0,10,0,h)
   shade.addColorStop(0,'#00d9dddb');shade.addColorStop(1,'#00ced510')
   ctx.lineTo(w-22,y(0));ctx.lineTo(42,y(0));ctx.fillStyle=shade;ctx.fill()
+  const original=ctx.getImageData(0,0,canvas.width,canvas.height)
   canvas.onpointermove=e=>{
     const i=Math.min(575,Math.max(0,Math.round((e.offsetX-42)*575/(w-64))))
+    ctx.putImageData(original,0,0)
+    ctx.save()
+    ctx.strokeStyle='#92fff4';ctx.lineWidth=1
+    ctx.beginPath();ctx.moveTo(x(i),10);ctx.lineTo(x(i),y(0));ctx.stroke()
+    ctx.beginPath();ctx.arc(x(i),y(values[i]),4,0,Math.PI*2)
+    ctx.fillStyle='white';ctx.fill();ctx.restore()
     $('#readout').textContent=slot(i)+' · '+values[i].toFixed(2)+' GB'
   }
-  canvas.onpointerleave=()=>$('#readout').textContent='GB per 5 minutes'
+  canvas.onpointerleave=()=>{ctx.putImageData(original,0,0);$('#readout').textContent='GB per 5 minutes'}
 }
 
 function drawRow(canvas,cell){
@@ -94,6 +114,8 @@ function render(){
 }
 
 function selectTab(i){
+  if(links.slice(2).some(a=>a.classList.contains('on')))
+    links.slice(2).forEach((a,j)=>a.classList.toggle('on',i===j))
   tab=i;page=0;search.value=''
   tabs.forEach((b,j)=>b.classList.toggle('on',i===j))
   const options=[new Set(heat.cells.map(r=>r.vendor)),['planned','unplanned'],sleep.cell_ids][i]
@@ -103,7 +125,7 @@ function selectTab(i){
 }
 
 function refresh(){
-  $('#dates').textContent='Dec '+slot(0).slice(3)+' – Dec '+slot(576).slice(3)+' · 2026'
+  $('#dates').innerHTML=iconSVG('calendar')+'Dec '+slot(0).slice(3)+' – Dec '+slot(576).slice(3)+' · 2026'
   graph();render()
 }
 
@@ -116,13 +138,13 @@ async function init(){
   }))
   start=Date.parse(traffic.start_utc)
   const s=summary
-  if(s.minimum_down_slots===3) h1.textContent='Network Overview · Updated replay'
+  if(s.minimum_down_slots===3) $('#mode').textContent='Updated replay'
   $('#stats').innerHTML=[
-    ['▥','Total Traffic',num(s.traffic_gb)+' GB',num(s.clean_readings)+' clean readings'],
-    ['⚠','Incidents',events.incidents.length,s.unplanned_incidents+' unplanned · '+s.planned_incidents+' planned'],
-    ['☾','Sleeping Cells',s.sleeping_cells,sleep.periods.length+' suspect periods'],
-    ['◴','Mean PRB',s.mean_prb+'%',s.cells+' network cells']
-  ].map(([icon,label,value,detail])=>'<div><i>'+icon+'</i>'+label+'<b>'+value+'</b><small>'+detail+'</small></div>').join('')
+    ['traffic','Total Traffic',num(s.traffic_gb)+' GB',num(s.clean_readings)+' clean readings'],
+    ['incident','Incidents',events.incidents.length,s.unplanned_incidents+' unplanned · '+s.planned_incidents+' planned'],
+    ['moon','Sleeping Cells',s.sleeping_cells,sleep.periods.length+' suspect periods'],
+    ['gauge','Mean PRB',s.mean_prb+'%',s.cells+' network cells']
+  ].map(([icon,label,value,detail])=>'<div><i>'+iconSVG(icon)+'</i>'+label+'<b>'+value+'</b><small>'+detail+'</small></div>').join('')
   tabs.forEach((b,i)=>b.onclick=()=>selectTab(i))
   links.forEach((a,i)=>a.onclick=()=>{
     links.forEach(l=>l.classList.toggle('on',l===a))

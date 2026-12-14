@@ -57,3 +57,72 @@ nav button{font-size:12px;padding:12px 3px}input{width:100%}.line span{margin:0}
 #axis span{width:25%}
 .map canvas{image-rendering:pixelated}
 @media(max-width:720px){#results{scrollbar-width:thin}#results td:first-child,#results th:first-child{position:sticky;left:0;background:#111e2b}}
+
+/* Console accents and interaction states */
+:root{--teal:#42e6da;--line:#28394e;--soft:#a4b7cd}
+body{background:radial-gradient(ellipse at 48% 0%,#102336,transparent 55%),#09111e}
+header,aside{background:#0b1523}
+header{height:66px;padding:0 26px}
+header span{color:#c0cede;font-size:15px}
+strong{display:flex;align-items:center;letter-spacing:-.7px}
+strong i{display:flex;align-items:end;gap:3px;transform:skew(-10deg)}
+em{width:5px;height:24px;border-radius:2px;background:var(--teal)}
+em:nth-child(1){height:8px}em:nth-child(2){height:13px}em:nth-child(3){height:19px}
+#mode{margin-left:auto;font-size:13px;color:#bcd1df}
+#mode:before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--teal);margin-right:9px;box-shadow:0 0 10px #32e5cb99}
+#zone{margin:0 0 0 8px;border:1px solid var(--line);border-radius:8px;padding:3px;display:flex}
+#zone button{padding:5px;border:none;background:transparent}
+#zone button.on{background:#154343}
+svg{display:inline-block;width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round;vertical-align:middle}
+aside{top:66px;bottom:0;width:176px;padding:22px 10px}
+a,nav button{display:flex;align-items:center;gap:10px}
+a{border-radius:8px;margin-bottom:5px;padding:13px 10px}
+main{margin-left:176px;padding:23px 2vw}
+h1{letter-spacing:-.7px;line-height:1.1}
+#dates{float:right;color:#becfe0;font-size:13px;background:#0f1b29}
+#dates svg{margin-right:9px;width:16px;height:16px}
+section{border-radius:13px;background:#101c2b;box-shadow:0 5px 16px #040a141a;margin:18px 0}
+#stats{background:none;border:0;gap:14px;padding:0;box-shadow:none;overflow:visible}
+#stats div,#stats div:last-child{--accent:var(--teal);border:1px solid var(--line);border-radius:12px;background:radial-gradient(circle at 94% 0%,color-mix(in srgb,var(--accent) 9%,transparent),transparent 55%),#122031;padding:17px 19px;position:relative}
+#stats div:nth-child(2){--accent:#ff8791}
+#stats div:nth-child(3){--accent:#bea2ff}
+#stats div:nth-child(4){--accent:#77b4ff}
+#stats i{position:absolute;right:12px;top:13px;margin:0;padding:7px;background:color-mix(in srgb,var(--accent) 10%,transparent);color:var(--accent);border-radius:9px}
+b{letter-spacing:-.6px;margin:7px 0 3px}
+#traffic{padding:17px 20px 6px}
+h2{letter-spacing:-.35px}
+#readout{color:var(--teal);font-variant-numeric:tabular-nums}
+nav button{padding:16px 11px}
+tbody tr:hover td,#results tbody tr:hover td:first-child{background:#193043}
+input,select{height:36px;background:#0d1826}
+input:focus-visible,select:focus-visible,button:focus-visible,a:focus-visible{outline:2px solid var(--teal)}
+#results{scrollbar-color:#415875 #101c2b}
+#axis span{width:25%}
+@media(max-width:1050px){main{margin:0}}
+@media(max-width:900px){#stats{display:grid;grid-template-columns:1fr 1fr}}
+@media(max-width:720px){
+header{padding:0 12px;justify-content:space-between;height:56px}
+#dates{float:none;display:inline-flex;align-items:center}
+main{padding:14px 10px}
+section{margin:12px 0}
+#stats{gap:8px}
+#stats div,#stats div:last-child{padding:12px 9px;font-size:12px}
+#stats i{padding:0;right:8px;top:10px;background:none}
+#stats svg{width:15px;height:15px}
+#stats b{font-size:18px}small{font-size:11px}
+nav{justify-content:space-around;padding:0 3px}
+nav button{padding:13px 2px;gap:3px;font-size:12px}
+nav svg{display:none}
+#traffic{padding:12px}
+#readout{font-size:12px}
+}
+nav button.on{border-bottom-color:var(--teal)}
+@media(max-width:720px){
+  #mode{display:inline;font-size:11px}
+  header{gap:6px}
+  #zone{margin:0}
+  #zone button{width:40px;font-size:12px;padding:4px}
+  strong{padding:0;font-size:17px}
+  strong i{margin-right:5px}
+}
+@media(max-width:350px){#mode:before{display:none}#mode{font-size:10px}}
