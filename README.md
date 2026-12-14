@@ -65,3 +65,11 @@ Run `python incidents.py` after the pipeline. Use `--data` for a different input
 Only zero availability counts. Require at least two consecutive five-minute slots per cell. Gaps and partial availability break a run. The exclusive end is five minutes after the last down timestamp. Merge overlapping runs by site, including chains of overlaps. Runs that only touch stay separate.
 
 Convert IST windows to UTC. One same-site window must contain the entire merged incident, including its final slot. The 52 qualifying cell runs formed 27 incidents, 8 planned and **19 unplanned (A3)**. A separate check on the single-worker output grouped consecutive pairs of down slots by site and matched every incident boundary and status.
+
+## Phase 5 sleeping cells
+
+Run `python sleeping.py` after cleaning. The script accepts --clean and --data and writes data/sleeping.csv with one row per qualifying run. Day 2 starts at midnight UTC on December 8, 2026 for this feed.
+
+Require 12 consecutive five-minute slots with full availability and zero incremental bytes. At least 80% of the entire run must have a fully available, positive-traffic counterpart 24 hours earlier. Require adjacent counter samples on both days. Missing data breaks continuity and decommissioned periods are excluded. The report sums only usable Day 1 comparisons. Connected users provide a separate check.
+
+A5 suspects are MH2211-1,MH3199-3,MH3466-2,MH5050-2,MH5294-3,MH9506-2. Seven qualifying runs cover six cells. All reported zero users. The same six cells qualified at a two-hour cutoff. A 30-minute cutoff added three brief runs with only 18–24 MB of comparison traffic each. The one-hour cutoff filters those out. One prior day limits confidence about normal behavior.
