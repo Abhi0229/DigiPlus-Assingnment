@@ -8,7 +8,8 @@ from typing import Literal
 
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, FileResponse
+from fastapi.staticfiles import StaticFiles
 from starlette.exceptions import HTTPException
 
 from audit import rows
@@ -133,3 +134,11 @@ async def report(report: str, request: Request):
     if report not in ("summary", "traffic", "heatmap", "sleeping"):
         raise HTTPException(404, "Unknown report")
     return reply(**request.app.state.data[report])
+
+@app.get("/")
+async def dashboard():
+    return FileResponse(WEB / "index.html")
+
+
+WEB = Path(__file__).with_name("web")
+app.mount("/assets", StaticFiles(directory=WEB), name="assets")

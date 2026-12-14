@@ -18,3 +18,10 @@ class ContractTests(unittest.TestCase):
                     result = client.request(method, path)
                     self.assertEqual(result.status_code, code)
                     self.assertEqual(result.json()["handover_ref"], "NOC-3208")
+
+    def test_dashboard(self):
+        with patch("api.snapshot", return_value={}), TestClient(app) as client:
+            self.assertIn("Network Overview", client.get("/").text)
+            for asset in ("app.js", "style.css"):
+                self.assertEqual(client.get("/assets/" + asset).status_code, 200)
+            self.assertEqual(client.get("/assets/missing").json()["handover_ref"], "NOC-3208")

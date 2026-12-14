@@ -103,3 +103,9 @@ For another input folder set `$env:NOC_DATA = "C:/path/to/data"` before starting
 Open http://127.0.0.1:8000/api/summary in a browser. GET routes under /api include health, summary, traffic, heatmap, sleeping and incidents. Use /api/incidents?status=unplanned or ?status=planned to filter. All JSON responses include top-level handover_ref NOC-3208. Generated schema and docs endpoints are disabled.
 
 Reports are computed once on startup for the December 7–8 UTC replay. The heatmap provides one 576-character state string per cell and a legend. The traffic array uses the same five-minute axis. After missing rows the full counter difference is assigned to the next observed timestamp, so individual chart peaks may span a gap.
+
+## Phase 8 dashboard
+
+Start Uvicorn as described above and open http://127.0.0.1:8000/ in a browser. Restart an older server first. FastAPI serves the local HTML, CSS and JavaScript directly. No frontend build or external services are required.
+
+Use UTC or IST to change displayed times. Dates in tables use MM-DD. Hover over the chart or heatmap for five-minute details. Search by site or cell and page through all 480 cells. Filter incidents by status and sleeping periods by suspect. On narrow screens scroll the tables sideways. The sleep comparison covers the same hours on consecutive days.
