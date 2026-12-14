@@ -86,3 +86,20 @@ Run `python benchmark.py` with Python 3.11+ from the project root. Use `--data "
 Local Windows run with Python 3.13.14. Divide 278,677 raw rows by median elapsed seconds. The order alternates across rounds. Timing starts before partitioning and ends after traffic, PRB, incidents and sleeping-cell analysis finish, including CSV writes. Verification and final report removal are outside the timer. The earlier Phase 2 numbers time cleaning alone.
 
 Four workers achieved 1.53 times the throughput. Only partition cleaning runs in parallel. Reading, merging and downstream analyses remain sequential. All six trials matched on row counts, analysis output and SHA-256 hashes of clean.csv, incidents.csv and sleeping.csv. This checks reproducibility across worker counts. A5 remains an inference based on one prior day.
+
+## Phase 7 local API
+
+From the project root in PowerShell with Python 3.13 and the original CSV files in Downloads, run
+
+```powershell
+python -m pip install -r requirements.txt
+python pipeline.py --workers 4
+python -m unittest -q
+python -m uvicorn api:app --host 127.0.0.1 --port 8000
+```
+
+For another input folder set `$env:NOC_DATA = "C:/path/to/data"` before starting and pass `--data "$env:NOC_DATA"` to pipeline.py. Restart the server after regenerating data/clean.csv. Stop it with Ctrl+C.
+
+Open http://127.0.0.1:8000/api/summary in a browser. GET routes under /api include health, summary, traffic, heatmap, sleeping and incidents. Use /api/incidents?status=unplanned or ?status=planned to filter. All JSON responses include top-level handover_ref NOC-3208. Generated schema and docs endpoints are disabled.
+
+Reports are computed once on startup for the December 7–8 UTC replay. The heatmap provides one 576-character state string per cell and a legend. The traffic array uses the same five-minute axis. After missing rows the full counter difference is assigned to the next observed timestamp, so individual chart peaks may span a gap.
