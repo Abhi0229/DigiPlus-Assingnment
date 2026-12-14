@@ -46,4 +46,14 @@ One local run per configuration, one worker first. Wall time includes partitioni
 | 1 | 7.397 | 37,674 | 273,174 |
 | 4 | 3.321 | 83,917 | 273,174 |
 
-Both outputs had identical SHA-256 hashes. These timings cover cleaning only. Traffic, incident detection and the console are still pending.
+Both outputs had identical SHA-256 hashes. These timings cover cleaning only. They exclude subsequent metric calculations.
+
+## Phase 3 traffic and utilization
+
+After running the pipeline, run `python metrics.py`. Use `--data` for the folder containing cells.csv and `--clean` to select another cleaned file.
+
+The sorted stream needs only one previous counter. Start each cell at zero traffic. Subtract the previous observed counter even across a gap. On a decrease, count the new value. The feed contains 89 decreases. The total is 59,779,979,556,211 bytes, or **59,779.98 GB (A2)** using decimal GB.
+
+Convert CHARLIE ratios to percentages before summing. Include zeros and omit 1,363 blanks. The sum of 11,405,228.22 percentage points divided by 271,811 valid readings gives **41.96% (A4)**. Round only the final answers.
+
+An independent raw-feed SQLite check using ROW_NUMBER for deduplication and LAG for previous counters matched the total bytes, reset count and rounded mean.
