@@ -73,3 +73,16 @@ Run `python sleeping.py` after cleaning. The script accepts --clean and --data a
 Require 12 consecutive five-minute slots with full availability and zero incremental bytes. At least 80% of the entire run must have a fully available, positive-traffic counterpart 24 hours earlier. Require adjacent counter samples on both days. Missing data breaks continuity and decommissioned periods are excluded. The report sums only usable Day 1 comparisons. Connected users provide a separate check.
 
 A5 suspects are MH2211-1,MH3199-3,MH3466-2,MH5050-2,MH5294-3,MH9506-2. Seven qualifying runs cover six cells. All reported zero users. The same six cells qualified at a two-hour cutoff. A 30-minute cutoff added three brief runs with only 18–24 MB of comparison traffic each. The one-hour cutoff filters those out. One prior day limits confidence about normal behavior.
+
+## Phase 6 full replay benchmark
+
+Run `python benchmark.py` with Python 3.11+ from the project root. Use `--data "C:/path/to/data"` for a different input folder. Each trial uses its own temporary directory and leaves existing reports intact.
+
+| Workers | Run 1 (s) | Run 2 (s) | Run 3 (s) | Median (s) | Input rows/s |
+|---:|---:|---:|---:|---:|---:|
+| 1 | 8.6539 | 8.8569 | 9.0859 | 8.8569 | 31,465 |
+| 4 | 5.7907 | 5.6464 | 5.9153 | 5.7907 | 48,125 |
+
+Local Windows run with Python 3.13.14. Divide 278,677 raw rows by median elapsed seconds. The order alternates across rounds. Timing starts before partitioning and ends after traffic, PRB, incidents and sleeping-cell analysis finish, including CSV writes. Verification and final report removal are outside the timer. The earlier Phase 2 numbers time cleaning alone.
+
+Four workers achieved 1.53 times the throughput. Only partition cleaning runs in parallel. Reading, merging and downstream analyses remain sequential. All six trials matched on row counts, analysis output and SHA-256 hashes of clean.csv, incidents.csv and sleeping.csv. This checks reproducibility across worker counts. A5 remains an inference based on one prior day.
